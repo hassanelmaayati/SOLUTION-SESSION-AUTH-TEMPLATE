@@ -62,17 +62,19 @@ const login = async (req, res) => {
       username: userInDatabase.username,
       _id: userInDatabase._id,
     }
-
-
+    req.session.save(()=>{
+      res.redirect('/')
+    })_
     res.redirect('/')
 
 
 };
 
-
 const signout=async(req,res)=>{
-  req.session.destroy()
-  res.redirect('/')
+  req.session.destroy(()=>{
+      res.redirect('/')
+  })
+
 
 }
 
