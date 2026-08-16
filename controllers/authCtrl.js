@@ -12,7 +12,7 @@ const signup = async (req, res) => {
 const register = async (req, res) => {
   try {
     // verify if the username alrady exists
-    const userInDatabase = await User.findOne({ username: req.body.username });
+    const userInDatabase = await User.findOne({ username: req.body.username});
     // if the user exists send error msg
     if (userInDatabase) {
       return res.send('Invalid input');
@@ -43,22 +43,44 @@ const signin = async (req, res) => {
 };
 
 const login = async (req, res) => {
-  const userInDatabase = await User.findOne({ username: req.body.user });
-
+  const userInDatabase = await User.findOne({ username: req.body.username });
   // only allow users that exist to login
   if (!userInDatabase) {
+
     return res.send('Invalid credentials');
+   
   }
 
   // make sure the user's password matches the req.body.password
   if (!bcrypt.compareSync(req.body.password, userInDatabase.password)) {
+ 
     return res.send('Invalid credentials');
+    
   }
+
+    req.session.user={
+      username: userInDatabase.username,
+      _id: userInDatabase._id,
+    }
+
+
+    res.redirect('/')
+
+
 };
+
+
+const signout=async(req,res)=>{
+  req.session.destroy()
+  res.redirect('/')
+
+}
+
 
 module.exports = {
   signup,
   register,
   signin,
   login,
+  signout,
 };

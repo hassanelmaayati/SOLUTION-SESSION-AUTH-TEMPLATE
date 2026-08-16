@@ -4,6 +4,7 @@ dotenv.config();
 const express = require('express');
 
 const app = express();
+const session = require("express-session")
 
 const mongoose = require('mongoose');
 const methodOverride = require('method-override');
@@ -29,9 +30,14 @@ app.use(methodOverride('_method'));
 // Morgan for logging HTTP requests
 app.use(morgan('dev'));
 
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: true,
+}))
 // PUBLIC ROUTES
 app.get('/', async (req, res) => {
-  res.render('index.ejs');
+  res.render('index.ejs', {user: req.session.user});
 });
 
 app.get('/auth/sign-up', authCtrl.signup);
@@ -40,7 +46,8 @@ app.get('/auth/sign-in', authCtrl.signin);
 app.post('/auth/sign-in', authCtrl.login);
 
 // PRIVATE ROUTES
-
+app.get('/auth/signout', authCtrl.signout);
+app.delete('/auth/signout', authCtrl.signout);
 app.listen(port, () => {
   console.log(`The express app is ready on port ${port}!`);
 });
