@@ -64,7 +64,7 @@ const login = async (req, res) => {
     }
     req.session.save(()=>{
       res.redirect('/')
-    })_
+    })
     res.redirect('/')
 
 
